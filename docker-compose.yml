@@ -1,0 +1,42 @@
+services:
+  dynamodb-local:
+    command: "-jar DynamoDBLocal.jar -sharedDb -dbPath ./data"
+    image: "amazon/dynamodb-local:latest"
+    container_name: dynamodb-local
+    ports:
+      - "8000:8000"
+    restart: always
+    volumes:
+      - "./docker/dynamodb:/home/dynamodblocal/data"
+    working_dir: /home/dynamodblocal
+
+  projectmanagement.api:
+    build:
+      context: .
+      dockerfile: src/ProjectManagement.Api/Dockerfile
+    ports:
+      - "5000:8080"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - DynamoDB__ServiceUrl=http://dynamodb-local:8000
+      - Jwt__SecretKey=YourSuperSecretKeyThatIsAtLeast32CharactersLong
+      - Jwt__Issuer=ProjectManagementApi
+      - Jwt__Audience=ProjectManagementApi
+      - AWS_ACCESS_KEY_ID=DUMMYIDEXAMPLE
+      - AWS_SECRET_ACCESS_KEY=DUMMYEXAMPLEKEY
+    depends_on:
+      - dynamodb-local
+    restart: always
+    volumes:
+      - ./src/ProjectManagement.Api/appsettings.Development.json:/app/appsettings.Development.json
+  dynamodb-admin:
+    image: "aaronshaf/dynamodb-admin"
+    container_name: dynamodb-admin
+    depends_on:
+      - dynamodb-local
+    restart: always
+    ports:
+      - "8001:8001"
+    environment:
+      - DYNAMO_ENDPOINT=http://dynamodb-local:8000
+      - AWS_REGION=sa-east-1

@@ -1,0 +1,7 @@
+name: project-management-infra
+description: ProjectManagement
+runtime: dotnet
+config:
+  pulumi:tags:
+    value:
+      pulumi:template: aws-csharp
